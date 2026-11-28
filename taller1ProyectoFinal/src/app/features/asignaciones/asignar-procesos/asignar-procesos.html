@@ -1,0 +1,88 @@
+<fieldset class="pantalla-gestion pantalla-asignacion">
+  <legend>Asignación Procesos a Menú:</legend>
+
+  @if (mensajeError()) {
+    <div class="alert alert-danger py-2 mt-2">{{ mensajeError() }}</div>
+  }
+
+  <div class="row g-4 mt-1">
+    <!-- Lista de Menús -->
+    <div class="col-md-6">
+      <h5 class="titulo-lista">Lista de Menús</h5>
+      <div class="filtros-lista">
+        <div class="filtro">
+          <label for="filtroMenusAsig">Filtro:</label>
+          <input id="filtroMenusAsig" type="text" class="form-control form-control-sm" placeholder="Nombre del menú"
+            [value]="filtroMenus()" (keyup.enter)="buscarMenus($event)" />
+        </div>
+      </div>
+      <table class="table table-sm table-bordered align-middle tabla">
+        <thead>
+          <tr><th class="col-marca">#</th><th>LISTA DE MENUS</th></tr>
+        </thead>
+        <tbody>
+          @for (menu of listaMenus(); track menu.codigo) {
+            <tr [class.fila-seleccionada]="menuSeleccionado()?.codigo === menu.codigo">
+              <td class="col-marca">
+                <input class="form-check-input" type="radio" name="menuAsignar" [attr.aria-label]="'Elegir ' + menu.nombre"
+                  [checked]="menuSeleccionado()?.codigo === menu.codigo" (change)="seleccionarMenu(menu)" />
+              </td>
+              <td class="nombre">{{ menu.nombre }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="2" class="vacio">No se encontraron menús.</td></tr>
+          }
+        </tbody>
+      </table>
+      <app-paginador [pagina]="paginaMenus()" [totalPaginas]="totalPaginasMenus()" (cambiarPagina)="cargarMenus($event)" />
+    </div>
+
+    <!-- Lista de Procesos -->
+    <div class="col-md-6">
+      <h5 class="titulo-lista">Lista de Procesos</h5>
+      <div class="filtros-lista">
+        <div class="filtro">
+          <label for="filtroProcesosAsig">Filtro:</label>
+          <input id="filtroProcesosAsig" type="text" class="form-control form-control-sm" placeholder="Nombre del proceso"
+            [value]="filtroProcesos()" (keyup.enter)="buscarProcesos($event)" [disabled]="!menuSeleccionado()" />
+        </div>
+        <div class="radios-asignacion">
+          <div class="form-check form-check-inline">
+            <input id="procTodos" class="form-check-input" type="radio" name="asignacionProcesos"
+              [checked]="asignacion() === 'T'" (change)="cambiarAsignacion('T')" />
+            <label class="form-check-label" for="procTodos">Todos</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input id="procSi" class="form-check-input" type="radio" name="asignacionProcesos"
+              [checked]="asignacion() === 'S'" (change)="cambiarAsignacion('S')" />
+            <label class="form-check-label" for="procSi">SI asignados</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input id="procNo" class="form-check-input" type="radio" name="asignacionProcesos"
+              [checked]="asignacion() === 'N'" (change)="cambiarAsignacion('N')" />
+            <label class="form-check-label" for="procNo">NO Asignados</label>
+          </div>
+        </div>
+      </div>
+      <table class="table table-sm table-bordered align-middle tabla">
+        <thead>
+          <tr><th class="col-marca">#</th><th>LISTA DE PROCESOS</th></tr>
+        </thead>
+        <tbody>
+          @for (proceso of listaProcesos(); track proceso.codigo) {
+            <tr>
+              <td class="col-marca">
+                <input class="form-check-input casilla" type="checkbox" [attr.aria-label]="'Asignar ' + proceso.nombre"
+                  [checked]="proceso.asignado" (change)="cambiarProceso(proceso, $event)" />
+              </td>
+              <td class="nombre">{{ proceso.nombre }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="2" class="vacio">{{ menuSeleccionado() ? 'No se encontraron procesos.' : 'Seleccione un menú.' }}</td></tr>
+          }
+        </tbody>
+      </table>
+      <app-paginador [pagina]="paginaProcesos()" [totalPaginas]="totalPaginasProcesos()" (cambiarPagina)="cargarProcesos($event)" />
+    </div>
+  </div>
+</fieldset>

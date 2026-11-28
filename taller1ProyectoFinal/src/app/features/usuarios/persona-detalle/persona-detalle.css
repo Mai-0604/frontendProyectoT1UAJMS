@@ -1,0 +1,36 @@
+.modal-body {
+  padding: 18px 28px;
+}
+
+.cabecera-ficha {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.foto {
+  width: 90px;
+  height: 90px;
+  object-fit: cover;
+  border: 1px solid #ccc;
+  background-color: #8ab4f8;
+}
+
+.nombre {
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+}
+
+.estado {
+  font-size: 13px;
+  color: #666;
+}
+
+.ficha th {
+  width: 130px;
+  background-color: #f7f7f7;
+  font-weight: normal;
+  color: #555;
+}

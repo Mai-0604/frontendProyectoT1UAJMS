@@ -1,0 +1,88 @@
+<fieldset class="pantalla-gestion pantalla-asignacion">
+  <legend>Asignación Roles a Usuario:</legend>
+
+  @if (mensajeError()) {
+    <div class="alert alert-danger py-2 mt-2">{{ mensajeError() }}</div>
+  }
+
+  <div class="row g-4 mt-1">
+    <!-- Lista de Usuarios -->
+    <div class="col-md-6">
+      <h5 class="titulo-lista">Lista de Usuarios</h5>
+      <div class="filtros-lista">
+        <div class="filtro">
+          <label for="filtroUsuariosAsig">Filtro:</label>
+          <input id="filtroUsuariosAsig" type="text" class="form-control form-control-sm" placeholder="Nombres y apellidos"
+            [value]="filtroUsuarios()" (keyup.enter)="buscarUsuarios($event)" />
+        </div>
+      </div>
+      <table class="table table-sm table-bordered align-middle tabla">
+        <thead>
+          <tr><th class="col-marca">#</th><th>LISTA DE USUARIOS</th></tr>
+        </thead>
+        <tbody>
+          @for (usuario of listaUsuarios(); track usuario.login) {
+            <tr [class.fila-seleccionada]="usuarioSeleccionado()?.login === usuario.login">
+              <td class="col-marca">
+                <input class="form-check-input" type="radio" name="usuarioAsignar" [attr.aria-label]="'Elegir ' + usuario.nombre"
+                  [checked]="usuarioSeleccionado()?.login === usuario.login" (change)="seleccionarUsuario(usuario)" />
+              </td>
+              <td class="nombre">{{ usuario.nombre }} <small class="text-muted">({{ usuario.login }})</small></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="2" class="vacio">No se encontraron usuarios.</td></tr>
+          }
+        </tbody>
+      </table>
+      <app-paginador [pagina]="paginaUsuarios()" [totalPaginas]="totalPaginasUsuarios()" (cambiarPagina)="cargarUsuarios($event)" />
+    </div>
+
+    <!-- Lista de Roles -->
+    <div class="col-md-6">
+      <h5 class="titulo-lista">Lista de Roles</h5>
+      <div class="filtros-lista">
+        <div class="filtro">
+          <label for="filtroRolesUsu">Filtro:</label>
+          <input id="filtroRolesUsu" type="text" class="form-control form-control-sm" placeholder="Nombre del rol"
+            [value]="filtroRoles()" (keyup.enter)="buscarRoles($event)" [disabled]="!usuarioSeleccionado()" />
+        </div>
+        <div class="radios-asignacion">
+          <div class="form-check form-check-inline">
+            <input id="rolTodos" class="form-check-input" type="radio" name="asignacionRoles"
+              [checked]="asignacion() === 'T'" (change)="cambiarAsignacion('T')" />
+            <label class="form-check-label" for="rolTodos">Todos</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input id="rolSi" class="form-check-input" type="radio" name="asignacionRoles"
+              [checked]="asignacion() === 'S'" (change)="cambiarAsignacion('S')" />
+            <label class="form-check-label" for="rolSi">SI asignados</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input id="rolNo" class="form-check-input" type="radio" name="asignacionRoles"
+              [checked]="asignacion() === 'N'" (change)="cambiarAsignacion('N')" />
+            <label class="form-check-label" for="rolNo">NO Asignados</label>
+          </div>
+        </div>
+      </div>
+      <table class="table table-sm table-bordered align-middle tabla">
+        <thead>
+          <tr><th class="col-marca">#</th><th>LISTA DE ROLES</th></tr>
+        </thead>
+        <tbody>
+          @for (rol of listaRoles(); track rol.codigo) {
+            <tr>
+              <td class="col-marca">
+                <input class="form-check-input casilla" type="checkbox" [attr.aria-label]="'Asignar ' + rol.nombre"
+                  [checked]="rol.asignado" (change)="cambiarRol(rol, $event)" />
+              </td>
+              <td class="nombre">{{ rol.nombre }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="2" class="vacio">{{ usuarioSeleccionado() ? 'No se encontraron roles.' : 'Seleccione un usuario.' }}</td></tr>
+          }
+        </tbody>
+      </table>
+      <app-paginador [pagina]="paginaRoles()" [totalPaginas]="totalPaginasRoles()" (cambiarPagina)="cargarRoles($event)" />
+    </div>
+  </div>
+</fieldset>

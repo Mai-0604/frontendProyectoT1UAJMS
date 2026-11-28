@@ -1,0 +1,296 @@
+<fieldset class="pantalla-gestion">
+  <legend>Gestión Préstamos:</legend>
+
+  <!-- Nuevo Préstamo -->
+  <div class="nuevo" (click)="nuevoPrestamo()" title="Adicionar nuevo préstamo">
+    <img src="img/iconos/nuevo_personal.png" alt="Nuevo Préstamo" class="icono-nuevo" />
+    <span>Nuevo Préstamo</span>
+  </div>
+
+  <div class="filtros">
+    <div class="filtro fecha">
+      <label for="prestamoDesde">Fecha Inicio:</label>
+      <input id="prestamoDesde" type="date" class="form-control form-control-sm"
+        [value]="filtros().desde" (change)="cambiarFecha('desde', $event)" />
+    </div>
+    <div class="filtro fecha">
+      <label for="prestamoHasta">Fecha Fin:</label>
+      <input id="prestamoHasta" type="date" class="form-control form-control-sm"
+        [value]="filtros().hasta" (change)="cambiarFecha('hasta', $event)" />
+    </div>
+    <div class="filtro">
+      <label for="prestamoEstudiante">Estudiante:</label>
+      <input id="prestamoEstudiante" type="text" class="form-control form-control-sm" placeholder="Nombre o apellidos"
+        [value]="filtros().estudiante" (keyup.enter)="buscar($event)" />
+    </div>
+    <div class="radios">
+      <div class="form-check form-check-inline">
+        <input id="prestamosActivos" class="form-check-input" type="radio" name="estadoPrestamos"
+          [checked]="estado() === 1" (change)="cambiarEstado(1)" />
+        <label class="form-check-label" for="prestamosActivos">Activos</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input id="prestamosBajas" class="form-check-input" type="radio" name="estadoPrestamos"
+          [checked]="estado() === 0" (change)="cambiarEstado(0)" />
+        <label class="form-check-label" for="prestamosBajas">Bajas</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input id="prestamosTodos" class="form-check-input" type="radio" name="estadoPrestamos"
+          [checked]="estado() === -1" (change)="cambiarEstado(-1)" />
+        <label class="form-check-label" for="prestamosTodos">Todos</label>
+      </div>
+    </div>
+  </div>
+
+  @if (mensajeError()) {
+    <div class="alert alert-danger py-2">{{ mensajeError() }}</div>
+  }
+
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered table-hover align-middle tabla">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>CodPres.</th>
+          <th>Fecha</th>
+          <th>Estudiante</th>
+          <th>F. Inicio</th>
+          <th>F. Fin</th>
+          <th>Tipo Pres.</th>
+          <th>Estado</th>
+          <th>B</th>
+          <th>V</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (prestamo of listaPrestamos(); track prestamo.codp) {
+          <tr [class.fila-seleccionada]="prestamoSeleccionado()?.codp === prestamo.codp">
+            <td>
+              <input class="form-check-input" type="radio" name="prestamoElegido"
+                [attr.aria-label]="'Elegir préstamo ' + prestamo.codp"
+                [checked]="prestamoSeleccionado()?.codp === prestamo.codp" (change)="seleccionar(prestamo)" />
+            </td>
+            <td>{{ prestamo.codp }}</td>
+            <td>{{ fechaCorta(prestamo.fecha) }}</td>
+            <td class="nombre">{{ prestamo.estudiante }}</td>
+            <td>{{ fechaCorta(prestamo.fini) }}</td>
+            <td>{{ fechaCorta(prestamo.ffin) }}</td>
+            <td>{{ textoTipoPrestamo(prestamo.tipopres) }}</td>
+            <td>
+              <img [src]="prestamo.estado === 1 ? 'img/iconos/activo.png' : 'img/iconos/de_baja.png'"
+                [alt]="prestamo.estado === 1 ? 'Activo' : 'Anulado'" class="icono-estado" />
+            </td>
+            <td>
+              @if (prestamo.estado === 1) {
+                <img src="img/iconos/eliminar_datos.png" alt="Eliminar" title="Eliminar"
+                  class="icono-accion" (click)="eliminar(prestamo)" />
+              }
+            </td>
+            <td>
+              <img src="img/iconos/imprimir_datos.png" alt="Comprobante" title="Ver comprobante de préstamo"
+                class="icono-accion" (click)="verComprobante(prestamo)" />
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="10" class="vacio">{{ cargando() ? 'Cargando..' : 'No se encontraron préstamos.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador [pagina]="pagina()" [totalPaginas]="totalPaginas()" (cambiarPagina)="irAPagina($event)" />
+  <p class="total">{{ totalElementos() }} préstamo(s)</p>
+
+  <!-- DETALLE DE PRESTAMO -->
+  <div class="seccion-detalle">
+    <h6 class="titulo-detalle">DETALLE DE PRESTAMO:</h6>
+    <table class="table table-sm table-bordered align-middle tabla tabla-detalle">
+      <thead>
+        <tr>
+          <th>Cod.Inv.</th>
+          <th>Título Ejemplar</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of prestamoSeleccionado()?.ejemplares ?? []; track item.codinv) {
+          <tr>
+            <td>{{ item.codinv }}</td>
+            <td class="nombre">{{ item.titulo }}</td>
+            <td>
+              <img [src]="item.estado === 1 ? 'img/iconos/prestado.svg' : 'img/iconos/devuelto.svg'"
+                [alt]="item.estado === 1 ? 'Prestado' : 'Devuelto'" [title]="item.estado === 1 ? 'Prestado' : 'Devuelto'"
+                class="icono-estado" />
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="3" class="vacio">Seleccione un préstamo.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</fieldset>
+
+<div class="modal fade ventana-sistema" tabindex="-1" #modalElement (keydown.escape)="cancelar()">
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Nuevo Préstamo ..</h5>
+      </div>
+      <form [formGroup]="regForm" (ngSubmit)="guardar()">
+        <div class="modal-body px-5 py-3">
+          <!-- Fechas con calendario electrónico -->
+          <div class="fila-formulario">
+            <label for="prestamoFecha">Fecha:</label>
+            <input id="prestamoFecha" type="date" class="form-control form-control-sm" formControlName="fecha" />
+          </div>
+          @if (campoInvalido('fecha')) {
+            <p class="error-campo">La fecha es obligatoria.</p>
+          }
+          <div class="fila-formulario">
+            <label for="prestamoFini">Fecha Inicio:</label>
+            <input id="prestamoFini" type="date" class="form-control form-control-sm" formControlName="fini" />
+          </div>
+          <div class="fila-formulario">
+            <label for="prestamoFfin">Fecha Fin:</label>
+            <input id="prestamoFfin" type="date" class="form-control form-control-sm" formControlName="ffin" />
+          </div>
+          @if (regForm.hasError('fechasInvalidas')) {
+            <p class="error-campo">La fecha fin no puede ser anterior a la fecha de inicio.</p>
+          }
+
+          <!-- Tipo Préstamo -->
+          <div class="fila-formulario">
+            <span class="etiqueta">Tipo Préstamo:</span>
+            <div class="form-check form-check-inline">
+              <input id="tipoSala" class="form-check-input" type="radio" formControlName="tipopres" [value]="2" />
+              <label class="form-check-label" for="tipoSala">En Sala</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input id="tipoDomicilio" class="form-check-input" type="radio" formControlName="tipopres" [value]="1" />
+              <label class="form-check-label" for="tipoDomicilio">Domicilio</label>
+            </div>
+          </div>
+          @if (campoInvalido('tipopres')) {
+            <p class="error-campo">Seleccione el tipo de préstamo.</p>
+          }
+
+          <!-- Estudiante -->
+          <div class="fila-formulario">
+            <label for="prestamoEstudianteSel">Estudiante:</label>
+            <select id="prestamoEstudianteSel" class="form-select form-select-sm" formControlName="ci">
+              <option [ngValue]="null">Seleccionar Estudiante</option>
+              @for (e of estudiantes(); track e.codigo) {
+                <option [ngValue]="e.codigo">{{ e.nombre }}</option>
+              }
+            </select>
+          </div>
+          @if (campoInvalido('ci')) {
+            <p class="error-campo">Seleccione un estudiante.</p>
+          }
+
+          <!-- DETALLE EJEMPLARES: (+) nueva fila, (x) elimina; cada Combo Box lista solo ejemplares LIBRES -->
+          <p class="mb-1 mt-3">DETALLE EJEMPLARES:</p>
+          <table class="table table-sm table-bordered align-middle tabla-autores" formArrayName="ejemplares">
+            <thead>
+              <tr>
+                <th class="col-icono">
+                  <img src="img/iconos/agregar_telefono.png" alt="Agregar ejemplar" title="Agregar ejemplar"
+                    class="icono-accion" (click)="agregarFila()" />
+                </th>
+                <th class="col-codigo">Cod.Inv.</th>
+                <th>Título Ejemplar</th>
+                <th class="col-icono">B</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (control of ejemplares.controls; track control; let i = $index) {
+                <tr>
+                  <td class="col-icono">{{ i + 1 }}</td>
+                  <td class="col-codigo">{{ control.value ?? '' }}</td>
+                  <td>
+                    <select class="form-select form-select-sm" [formControlName]="i">
+                      <option [ngValue]="null">Seleccionar ejemplar ..</option>
+                      @for (e of libresParaFila(i); track e.codigo) {
+                        <option [ngValue]="e.codigo">{{ e.codigo }} - {{ e.nombre }}</option>
+                      }
+                    </select>
+                  </td>
+                  <td class="col-icono">
+                    <img src="img/iconos/quitar.svg" alt="Quitar ejemplar" title="Quitar ejemplar"
+                      class="icono-accion" (click)="quitarFila(i)" />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          @if (ejemplares.invalid && ejemplares.touched) {
+            <p class="error-campo ms-0">Debe agregar al menos un ejemplar.</p>
+          }
+          @if (ejemplaresLibres().length === 0) {
+            <p class="text-muted small mb-0">No hay ejemplares libres en este momento.</p>
+          }
+
+          @if (errorModal()) {
+            <div class="alert alert-danger py-2 mt-2 mb-0">{{ errorModal() }}</div>
+          }
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-sistema" [disabled]="guardando()">Guardar</button>
+          <button type="button" class="btn btn-sistema" (click)="cancelar()" [disabled]="guardando()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- V: Comprobante de Préstamo -->
+<div class="modal fade ventana-sistema" tabindex="-1" #modalComprobante>
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content zona-impresion">
+      <div class="modal-header">
+        <h5 class="modal-title">Comprobante de Préstamo..</h5>
+      </div>
+      @if (comprobante(); as c) {
+        <div class="modal-body px-4 py-3">
+          <table class="table table-sm table-bordered">
+            <tbody>
+              <tr><th class="w-25 fw-normal">Nro. Préstamo</th><td>{{ c.codp }}</td></tr>
+              <tr><th class="fw-normal">Fecha</th><td>{{ fechaCorta(c.fecha) }}</td></tr>
+              <tr><th class="fw-normal">Estudiante</th><td>{{ c.estudiante }} (CI {{ c.ci }})</td></tr>
+              <tr><th class="fw-normal">Tipo de Préstamo</th><td>{{ textoTipoPrestamo(c.tipopres) }}</td></tr>
+              <tr><th class="fw-normal">Fecha Inicio</th><td>{{ fechaCorta(c.fini) }}</td></tr>
+              <tr><th class="fw-normal">Fecha Fin</th><td>{{ fechaCorta(c.ffin) }}</td></tr>
+              <tr><th class="fw-normal">Registrado por</th><td>{{ c.login }}</td></tr>
+              <tr><th class="fw-normal">Estado</th><td>{{ c.estado === 1 ? 'Activo' : 'Anulado' }}</td></tr>
+            </tbody>
+          </table>
+          <table class="table table-sm table-bordered mb-0">
+            <thead>
+              <tr><th>Cod.Inv.</th><th>Título Ejemplar</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+              @for (item of c.ejemplares; track item.codinv) {
+                <tr>
+                  <td>{{ item.codinv }}</td>
+                  <td>{{ item.titulo }}</td>
+                  <td>{{ item.estado === 1 ? 'Prestado' : 'Devuelto' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      <div class="modal-footer no-imprimir">
+        <button type="button" class="btn btn-sistema" (click)="imprimir()">Imprimir</button>
+        <button type="button" class="btn btn-sistema" (click)="cerrarComprobante()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-confirm-modal #confirmacion />

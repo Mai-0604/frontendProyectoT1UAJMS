@@ -1,0 +1,148 @@
+<!-- MIS PRÉSTAMOS (igual que en la app móvil) -->
+<fieldset class="pantalla-gestion">
+  <legend>Mis Préstamos:</legend>
+
+  <p class="mt-2 mb-3">
+    <strong>{{ usuario?.user }}</strong>
+    @if (usuario?.cedula; as cedula) {
+      <span class="text-muted"> · CI: {{ cedula }}</span>
+    }
+  </p>
+
+  @if (mensajeError()) {
+    <div class="alert alert-danger py-2">{{ mensajeError() }}</div>
+  }
+
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered table-hover align-middle tabla">
+      <thead>
+        <tr>
+          <th>CodPres.</th>
+          <th>Fecha</th>
+          <th>F. Inicio</th>
+          <th>F. Fin</th>
+          <th>Tipo Pres.</th>
+          <th>Situación</th>
+          <th>V</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of listaPrestamos(); track p.codp) {
+          <tr>
+            <td>{{ p.codp }}</td>
+            <td>{{ fechaCorta(p.fecha) }}</td>
+            <td>{{ fechaCorta(p.fini) }}</td>
+            <td>{{ fechaCorta(p.ffin) }}</td>
+            <td>{{ textoTipoPrestamo(p.tipopres) }}</td>
+            <td>
+              @if (p.pendientes > 0) {
+                <img src="img/iconos/prestado.svg" alt="Prestado" class="icono-estado" />
+                {{ p.pendientes }} por devolver
+              } @else {
+                <img src="img/iconos/devuelto.svg" alt="Devuelto" class="icono-estado" />
+                Devuelto
+              }
+            </td>
+            <td>
+              <img src="img/iconos/imprimir_datos.png" alt="Ver" title="Ver datos del préstamo"
+                class="icono-accion" (click)="verPrestamo(p)" />
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="vacio">{{ cargando() ? 'Cargando..' : 'No tiene préstamos registrados.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="total">{{ listaPrestamos().length }} préstamo(s)</p>
+</fieldset>
+
+<!-- Modal 1: Datos del Préstamo -->
+<div class="modal fade ventana-sistema" tabindex="-1" #modalPrestamo>
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Datos del Préstamo..</h5>
+      </div>
+      @if (prestamo(); as p) {
+        <div class="modal-body px-4 py-3">
+          <table class="table table-sm table-bordered">
+            <tbody>
+              <tr><th class="w-25 fw-normal">Nro. Préstamo</th><td>{{ p.codp }}</td></tr>
+              <tr><th class="fw-normal">Fecha</th><td>{{ fechaCorta(p.fecha) }}</td></tr>
+              <tr><th class="fw-normal">Fecha Inicio</th><td>{{ fechaCorta(p.fini) }}</td></tr>
+              <tr><th class="fw-normal">Fecha Fin</th><td>{{ fechaCorta(p.ffin) }}</td></tr>
+              <tr><th class="fw-normal">Tipo de Préstamo</th><td>{{ textoTipoPrestamo(p.tipopres) }}</td></tr>
+              <tr><th class="fw-normal">Estudiante</th><td>{{ p.estudiante }} (CI {{ p.ci }})</td></tr>
+              <tr><th class="fw-normal">Registrado por</th><td>{{ p.login }}</td></tr>
+            </tbody>
+          </table>
+
+          <h6 class="titulo-detalle text-center">DETALLE DE PRESTAMO:</h6>
+          <table class="table table-sm table-bordered align-middle mb-0">
+            <thead>
+              <tr><th>Cod.Inv.</th><th>Título Ejemplar</th><th>Estado</th><th>V</th></tr>
+            </thead>
+            <tbody>
+              @for (item of p.ejemplares; track item.codinv) {
+                <tr>
+                  <td>{{ item.codinv }}</td>
+                  <td>{{ item.titulo }}</td>
+                  <td>
+                    <img [src]="item.estado === 1 ? 'img/iconos/prestado.svg' : 'img/iconos/devuelto.svg'"
+                      [alt]="item.estado === 1 ? 'Prestado' : 'Devuelto'" class="icono-estado" />
+                    {{ item.estado === 1 ? 'Prestado' : 'Devuelto' }}
+                  </td>
+                  <td>
+                    <img src="img/iconos/imprimir_datos.png" alt="Ver libro" title="Ver datos del libro"
+                      class="icono-accion" (click)="verLibro(item)" />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          @if (errorModal()) {
+            <div class="alert alert-danger py-2 mt-3 mb-0">{{ errorModal() }}</div>
+          }
+        </div>
+      }
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sistema" (click)="cerrarPrestamo()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 2: Datos del Libro (se abre encima del modal del préstamo) -->
+<div class="modal fade ventana-sistema modal-encima" tabindex="-1" #modalLibro>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Datos del Libro..</h5>
+      </div>
+      @if (libro(); as l) {
+        <div class="modal-body px-4 py-3">
+          <p class="titulo-resultado-libro">{{ l.titulo }}</p>
+          <table class="table table-sm table-bordered mb-0">
+            <tbody>
+              <tr><th class="w-25 fw-normal">Autor(es)</th><td>{{ l.autores || '—' }}</td></tr>
+              <tr><th class="fw-normal">Editorial</th><td>{{ l.editorial }}</td></tr>
+              <tr><th class="fw-normal">Fecha publicación</th><td>{{ l.fecha || '—' }}</td></tr>
+              <tr><th class="fw-normal">Área</th><td>{{ l.area }}</td></tr>
+              <tr><th class="fw-normal">Tipo</th><td>{{ l.tipo || '—' }}</td></tr>
+              <tr><th class="fw-normal">ISBN</th><td>{{ l.isbn || '—' }}</td></tr>
+              <tr><th class="fw-normal">Edición</th><td>{{ l.edicion ?? '—' }}</td></tr>
+              <tr><th class="fw-normal">Cod. Inventario</th><td>{{ l.codinv }}</td></tr>
+              <tr><th class="fw-normal">Estado</th><td>{{ estadoLibro() === 1 ? 'Prestado' : 'Devuelto' }}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      }
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sistema" (click)="cerrarLibro()">Aceptar</button>
+      </div>
+    </div>
+  </div>
+</div>

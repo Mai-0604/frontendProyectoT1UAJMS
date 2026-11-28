@@ -1,0 +1,15 @@
+.paginador {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+
+.paginador .btn-link {
+  color: #333;
+  text-decoration: none;
+}
+
+.paginador .actual {
+  font-weight: bold;
+  text-decoration: underline;
+}

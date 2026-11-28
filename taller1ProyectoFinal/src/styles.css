@@ -1,0 +1,351 @@
+/* You can add global styles to this file, and also import other style files */
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+/* Ventanas modales del sistema (Bootstrap) con el estilo del documento:
+   bordes redondeados, fondo gris y título separado por una línea */
+.ventana-sistema .modal-content {
+  border: 1px solid #555;
+  border-radius: 14px;
+  background-color: #f0f0f0;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+}
+.ventana-sistema .modal-header {
+  border-bottom: 1px solid #555;
+  padding: 10px 18px;
+}
+.ventana-sistema .modal-title {
+  font-size: 15px;
+  font-weight: normal;
+  color: #333;
+}
+.ventana-sistema .modal-footer {
+  border-top: none;
+  justify-content: center;
+  gap: 30px;
+}
+
+/* Botones azules (Aceptar, Cancelar, Guardar, Modificar...) */
+.btn-sistema {
+  min-width: 110px;
+  background: linear-gradient(to bottom, #4d90fe, #3079ed);
+  border: 1px solid #3079ed;
+  color: #fff;
+  font-weight: bold;
+  font-size: 13px;
+}
+.btn-sistema:hover,
+.btn-sistema:focus {
+  background: linear-gradient(to bottom, #4d90fe, #2566c7);
+  color: #fff;
+}
+.btn-sistema:disabled {
+  background: #90a4ae;
+  border-color: #90a4ae;
+}
+
+/* Íconos de acciones (M, B, H, V, K, +) */
+.icono-accion {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.pantalla-gestion {
+  position: relative;
+  border: 1px solid #c8c8c8;
+  border-radius: 6px;
+  background-color: #f0f0f0;
+  padding: 10px 24px 16px;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+}
+.pantalla-gestion legend {
+  float: none;
+  width: auto;
+  margin: 0;
+  padding: 0 6px;
+  font-size: 14px;
+  color: #333;
+}
+.pantalla-gestion .nuevo {
+  position: absolute;
+  top: 12px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  color: #333;
+}
+.pantalla-gestion .icono-nuevo {
+  width: 30px;
+  height: 30px;
+}
+.pantalla-gestion .filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 18px;
+  margin: 46px 0 12px;
+}
+.pantalla-gestion .filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 180px;
+}
+.pantalla-gestion .radios {
+  margin-left: auto;
+}
+.pantalla-gestion .tabla {
+  background-color: #fff;
+  margin-bottom: 6px;
+}
+.pantalla-gestion .tabla th {
+  background-color: #f7f7f7;
+  font-weight: normal;
+  text-align: center;
+  color: #333;
+}
+.pantalla-gestion .tabla td {
+  text-align: center;
+}
+.pantalla-gestion .tabla td.nombre {
+  text-align: left;
+}
+.pantalla-gestion .icono-estado {
+  width: 22px;
+  height: 22px;
+}
+.pantalla-gestion .vacio {
+  color: #777;
+  padding: 16px;
+}
+.pantalla-gestion .total {
+  margin: 4px 0 0;
+  text-align: center;
+  color: #777;
+  font-size: 12px;
+}
+.pantalla-gestion .filtro.combo {
+  min-width: 150px;
+}
+.pantalla-gestion .filtro.fecha {
+  min-width: 140px;
+}
+.pantalla-gestion .filtro.corto {
+  min-width: 130px;
+}
+.pantalla-gestion .filtros.sin-nuevo {
+  margin-top: 12px;
+}
+.pantalla-gestion .tabla tbody tr.fila-seleccionada > td {
+  background-color: #e3f0ff;
+}
+.pantalla-gestion .casilla {
+  width: 18px;
+  height: 18px;
+  float: none;
+  margin: 0;
+}
+
+/* Sección de detalle debajo de la lista (DETALLE DE EJEMPLARES / PRESTAMO / DEVOLUCIONES) */
+.pantalla-gestion .seccion-detalle {
+  max-width: 640px;
+  margin: 18px auto 0;
+}
+.pantalla-gestion .titulo-detalle {
+  text-align: center;
+  font-weight: bold;
+  letter-spacing: 3px;
+  color: #333;
+  margin-bottom: 6px;
+}
+.pantalla-gestion .texto-elegido {
+  text-align: center;
+  margin: 0 0 6px;
+  color: #005f9e;
+}
+.pantalla-gestion .cabecera-detalle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.pantalla-gestion .icono-nuevo-detalle {
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+}
+.pantalla-gestion .icono-nuevo-detalle.deshabilitado {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pantalla-asignacion .titulo-lista {
+  text-align: center;
+  font-weight: bold;
+  color: #333;
+}
+.pantalla-asignacion .filtros-lista {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.pantalla-asignacion .filtro {
+  max-width: 220px;
+}
+.pantalla-gestion .col-marca {
+  width: 40px;
+  text-align: center;
+}
+
+.caja-busqueda {
+  max-width: 640px;
+  margin: 0 auto;
+}
+.caja-busqueda .campo-busqueda {
+  margin-bottom: 8px;
+}
+.pantalla-gestion .cantidad-encontrada {
+  margin: 4px 0 8px;
+  color: #555;
+}
+.pantalla-gestion .titulo-resultado {
+  font-weight: bold;
+  color: #005f9e;
+}
+.pantalla-gestion .titulo-resultado.sin-enlace {
+  color: #333;
+}
+.pantalla-gestion .datos-resultado {
+  font-size: 12px;
+  color: #555;
+}
+
+.pantalla-gestion .cabecera-vista {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: 8px 0 10px;
+}
+.pantalla-gestion .visor-documento {
+  width: 100%;
+  height: 75vh;
+  border: 1px solid #999;
+  background-color: #525659;
+}
+
+@media (max-width: 768px) {
+  .pantalla-gestion {
+    padding: 10px 12px 16px;
+  }
+  .pantalla-gestion .radios {
+    margin-left: 0;
+  }
+}
+
+/* Formularios de los modales del Catálogo: etiqueta + campo en una fila */
+.ventana-sistema .fila-formulario {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.ventana-sistema .fila-formulario > label,
+.ventana-sistema .fila-formulario > .etiqueta {
+  width: 140px;
+  flex-shrink: 0;
+  margin: 0;
+  color: #333;
+}
+.ventana-sistema .error-campo {
+  margin: -6px 0 8px 150px;
+  font-size: 12px;
+  color: #c62828;
+}
+
+.ventana-sistema .tabla-autores {
+  background-color: #fff;
+  margin-bottom: 4px;
+}
+.ventana-sistema .tabla-autores th {
+  background-color: #f7f7f7;
+  font-weight: normal;
+  text-align: center;
+}
+.ventana-sistema .tabla-autores .col-icono {
+  width: 40px;
+  text-align: center;
+}
+.ventana-sistema .tabla-autores .col-codigo {
+  width: 80px;
+  text-align: center;
+}
+.ventana-sistema .formulario-texto .fila-formulario > label,
+.ventana-sistema .formulario-texto .fila-formulario > .etiqueta {
+  width: 90px;
+}
+.ventana-sistema .formulario-texto .error-campo {
+  margin-left: 100px;
+}
+.ventana-sistema .nombre-documento {
+  display: block;
+  color: #005f9e;
+  word-break: break-all;
+}
+.ventana-sistema .caja-documento {
+  border: 1px solid #999;
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin: 6px 0 4px;
+  background-color: #f7f7f7;
+}
+.ventana-sistema .texto-largo {
+  white-space: pre-wrap;
+}
+
+.modal-backdrop + .modal-backdrop {
+  z-index: 1060;
+}
+.modal.modal-confirmacion,
+.modal.modal-encima {
+  z-index: 1065;
+}
+
+/* Mis Préstamos: título del libro en el modal "Datos del Libro" */
+.ventana-sistema .titulo-resultado-libro {
+  font-weight: bold;
+  color: #005f9e;
+  margin-bottom: 8px;
+}
+
+/* V (ver / imprimir): al imprimir solo se muestra la ficha de la persona */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .zona-impresion,
+  .zona-impresion * {
+    visibility: visible;
+  }
+  .zona-impresion {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+  .no-imprimir {
+    display: none !important;
+  }
+}

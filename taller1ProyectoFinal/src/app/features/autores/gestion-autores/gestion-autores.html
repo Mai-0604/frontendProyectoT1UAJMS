@@ -1,0 +1,180 @@
+<fieldset class="pantalla-gestion">
+  <legend>Gestión Autores :</legend>
+
+  <!-- Nuevo Autor -->
+  <div class="nuevo" (click)="nuevoAutor()" title="Adicionar nuevo autor">
+    <img src="img/iconos/nuevo_personal.png" alt="Nuevo Autor" class="icono-nuevo" />
+    <span>Nuevo Autor</span>
+  </div>
+
+  <div class="filtros">
+    <div class="filtro">
+      <label for="filtroAutor">Filtro:</label>
+      <input id="filtroAutor" type="text" class="form-control form-control-sm" placeholder="Nombre o apellidos"
+        [value]="filtro()" (keyup.enter)="buscar($event)" />
+    </div>
+
+    <div class="radios">
+      <div class="form-check form-check-inline">
+        <input id="autoresActivos" class="form-check-input" type="radio" name="estadoAutores"
+          [checked]="estado() === 1" (change)="cambiarEstado(1)" />
+        <label class="form-check-label" for="autoresActivos">Activos</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input id="autoresBajas" class="form-check-input" type="radio" name="estadoAutores"
+          [checked]="estado() === 0" (change)="cambiarEstado(0)" />
+        <label class="form-check-label" for="autoresBajas">Bajas</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input id="autoresTodos" class="form-check-input" type="radio" name="estadoAutores"
+          [checked]="estado() === -1" (change)="cambiarEstado(-1)" />
+        <label class="form-check-label" for="autoresTodos">Todos</label>
+      </div>
+    </div>
+  </div>
+
+  @if (mensajeError()) {
+    <div class="alert alert-danger py-2">{{ mensajeError() }}</div>
+  }
+
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered table-hover align-middle tabla">
+      <thead>
+        <tr>
+          <th>Apellidos y Nombres</th>
+          <th>Estado</th>
+          <th>M</th>
+          <th>B</th>
+          <th>H</th>
+          <th>V</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (autor of listaAutores(); track autor.coda) {
+          <tr>
+            <td class="nombre">{{ apellidosYNombres(autor) }}</td>
+            <td>
+              <img [src]="autor.estado === 1 ? 'img/iconos/activo.png' : 'img/iconos/de_baja.png'"
+                [alt]="autor.estado === 1 ? 'Activo' : 'De baja'" class="icono-estado" />
+            </td>
+            <td>
+              <img src="img/iconos/modifica_datos.png" alt="Modificar" title="Modificar"
+                class="icono-accion" (click)="modificar(autor)" />
+            </td>
+            <td>
+              @if (autor.estado === 1) {
+                <img src="img/iconos/eliminar_datos.png" alt="Eliminar" title="Eliminar"
+                  class="icono-accion" (click)="eliminar(autor)" />
+              }
+            </td>
+            <td>
+              @if (autor.estado === 0) {
+                <img src="img/iconos/rehabilitar.png" alt="Habilitar" title="Habilitar"
+                  class="icono-accion" (click)="habilitar(autor)" />
+              }
+            </td>
+            <td>
+              <img src="img/iconos/imprimir_datos.png" alt="Ver" title="Ver / imprimir datos"
+                class="icono-accion" (click)="ver(autor)" />
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="vacio">{{ cargando() ? 'Cargando..' : 'No se encontraron autores.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador [pagina]="pagina()" [totalPaginas]="totalPaginas()" (cambiarPagina)="irAPagina($event)" />
+  <p class="total">{{ totalElementos() }} autor(es)</p>
+</fieldset>
+
+<div class="modal fade ventana-sistema" tabindex="-1" #modalElement (keydown.escape)="cancelar()">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ autorEditado() ? 'Modificar Datos del Autor ..' : 'Adicionar Nuevo Autor ..' }}</h5>
+      </div>
+      <form [formGroup]="regForm" (ngSubmit)="guardar()">
+        <div class="modal-body px-5 py-4">
+          <div class="fila-formulario">
+            <label for="nombreAutor">Nombre:</label>
+            <input id="nombreAutor" type="text" class="form-control form-control-sm" formControlName="nombre" maxlength="60" />
+          </div>
+          @if (campoInvalido('nombre')) {
+            <p class="error-campo">El nombre es obligatorio.</p>
+          }
+
+          <div class="fila-formulario">
+            <label for="apAutor">Ap. Paterno:</label>
+            <input id="apAutor" type="text" class="form-control form-control-sm" formControlName="ap" maxlength="40" />
+          </div>
+
+          <div class="fila-formulario">
+            <label for="amAutor">Ap. Materno:</label>
+            <input id="amAutor" type="text" class="form-control form-control-sm" formControlName="am" maxlength="40" />
+          </div>
+          @if (faltaApellido()) {
+            <p class="error-campo">Debe ingresar al menos un apellido (paterno o materno).</p>
+          }
+
+          <!-- Género (opcional) -->
+          <div class="fila-formulario">
+            <span class="etiqueta">Género:</span>
+            <div class="form-check form-check-inline">
+              <input id="autorM" class="form-check-input" type="radio" value="M" formControlName="genero" />
+              <label class="form-check-label" for="autorM">Masculino</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input id="autorF" class="form-check-input" type="radio" value="F" formControlName="genero" />
+              <label class="form-check-label" for="autorF">Femenino</label>
+            </div>
+          </div>
+
+          @if (errorModal()) {
+            <div class="alert alert-danger py-2 mt-3 mb-0">{{ errorModal() }}</div>
+          }
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-sistema" [disabled]="guardando()">
+            {{ autorEditado() ? 'Modificar' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn btn-sistema" (click)="cancelar()" [disabled]="guardando()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- V: Datos completos del autor (ver / imprimir) -->
+<div class="modal fade ventana-sistema" tabindex="-1" #modalDetalle>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content zona-impresion">
+      <div class="modal-header">
+        <h5 class="modal-title">Datos del Autor..</h5>
+      </div>
+      @if (autorDetalle(); as a) {
+        <div class="modal-body px-4 py-3">
+          <table class="table table-sm table-bordered mb-0">
+            <tbody>
+              <tr><th class="w-25 fw-normal">Código</th><td>{{ a.coda }}</td></tr>
+              <tr><th class="fw-normal">Nombre</th><td>{{ a.nombre }}</td></tr>
+              <tr><th class="fw-normal">Ap. Paterno</th><td>{{ a.ap ?? '' }}</td></tr>
+              <tr><th class="fw-normal">Ap. Materno</th><td>{{ a.am ?? '' }}</td></tr>
+              <tr><th class="fw-normal">Género</th><td>{{ textoGenero(a.genero) }}</td></tr>
+              <tr><th class="fw-normal">Estado</th><td>{{ a.estado === 1 ? 'Activo' : 'Dado de baja' }}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      }
+      <div class="modal-footer no-imprimir">
+        <button type="button" class="btn btn-sistema" (click)="imprimir()">Imprimir</button>
+        <button type="button" class="btn btn-sistema" (click)="cerrarDetalle()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-confirm-modal #confirmacion />

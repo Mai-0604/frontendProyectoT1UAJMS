@@ -1,0 +1,108 @@
+<div class="modal fade ventana-sistema" tabindex="-1" #modalElement (keydown.escape)="cancelar()">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          {{ modo() === 'nuevo' ? 'Adicionar Nueva Persona..' : 'Modificar Datos de la Persona..' }}
+        </h5>
+      </div>
+
+      <form [formGroup]="regForm" (ngSubmit)="guardar()">
+        <div class="modal-body">
+          <div class="fila">
+            <label for="ci">Cédula:</label>
+            <input id="ci" type="text" class="form-control form-control-sm" formControlName="ci" maxlength="9" />
+          </div>
+          @if (campoInvalido('ci')) {
+            <p class="error-campo">La cédula debe tener solo números (máximo 9 dígitos).</p>
+          }
+
+          <div class="fila">
+            <label for="nombre">Nombre:</label>
+            <input id="nombre" type="text" class="form-control form-control-sm" formControlName="nombre" maxlength="60" />
+          </div>
+          @if (campoInvalido('nombre')) {
+            <p class="error-campo">El nombre es obligatorio.</p>
+          }
+
+          <div class="fila">
+            <label for="ap">Ap. Paterno:</label>
+            <input id="ap" type="text" class="form-control form-control-sm" formControlName="ap" maxlength="40" />
+          </div>
+
+          <div class="fila">
+            <label for="am">Ap. Materno:</label>
+            <input id="am" type="text" class="form-control form-control-sm" formControlName="am" maxlength="40" />
+          </div>
+          @if (faltaApellido()) {
+            <p class="error-campo">Debe ingresar al menos un apellido (paterno o materno).</p>
+          }
+
+          <div class="fila">
+            <span class="etiqueta">Género:</span>
+            <div class="form-check form-check-inline">
+              <input id="generoM" class="form-check-input" type="radio" value="M" formControlName="genero" />
+              <label class="form-check-label" for="generoM">Masculino</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input id="generoF" class="form-check-input" type="radio" value="F" formControlName="genero" />
+              <label class="form-check-label" for="generoF">Femenino</label>
+            </div>
+          </div>
+          @if (campoInvalido('genero')) {
+            <p class="error-campo">Seleccione el género.</p>
+          }
+
+          <div class="fila">
+            <label for="tipoper">Tipo Personal:</label>
+            <select id="tipoper" class="form-select form-select-sm" formControlName="tipoper">
+              <option value="" disabled>Seleccione..</option>
+              <option value="A">Administrativo</option>
+              <option value="P">Público</option>
+            </select>
+          </div>
+          @if (campoInvalido('tipoper')) {
+            <p class="error-campo">Seleccione el tipo de personal.</p>
+          }
+
+          <!-- Foto: se envía como archivo al backend (hay una foto por defecto) -->
+          <div class="fila">
+            <span class="etiqueta">Foto:</span>
+            <input type="text" class="form-control form-control-sm" readonly
+              [value]="archivo()?.name ?? ''" placeholder="Foto por defecto" />
+            <button type="button" class="btn btn-light btn-sm boton-browse" (click)="inputFoto.click()">Browse</button>
+            <input #inputFoto type="file" accept="image/png, image/jpeg" hidden (change)="seleccionarFoto($event)" />
+            <img class="vista-foto" [src]="fotoActual()" alt="Foto" (error)="usarFotoPorDefecto()" />
+          </div>
+
+          <!-- Teléfonos -->
+          <div class="tabla-telefonos">
+            <div class="encabezado-telefonos">Número Telefónico</div>
+            @for (control of telefonos.controls; track control; let i = $index) {
+              <div class="fila-telefono">
+                <input type="text" class="form-control form-control-sm" [formControl]="control" maxlength="20" />
+                <img src="img/iconos/eliminar_datos.png" class="icono-accion" alt="Quitar teléfono"
+                  title="Quitar teléfono" (click)="quitarTelefono(i)" />
+              </div>
+            }
+            <img src="img/iconos/agregar_telefono.png" class="icono-accion agregar" alt="Agregar teléfono"
+              title="Agregar teléfono" (click)="agregarTelefono()" />
+          </div>
+
+          @if (mensajeError()) {
+            <div class="alert alert-danger py-2 mt-3 mb-0">{{ mensajeError() }}</div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-sistema" [disabled]="guardando()">
+            {{ modo() === 'nuevo' ? 'Guardar' : 'Modificar' }}
+          </button>
+          <button type="button" class="btn btn-sistema" (click)="cancelar()" [disabled]="guardando()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<app-confirm-modal #confirmacion />

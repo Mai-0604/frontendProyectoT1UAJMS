@@ -1,0 +1,30 @@
+<div class="modal fade ventana-sistema" tabindex="-1" #modalElement (keydown.escape)="cancelar()">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Modificar Foto..</h5>
+      </div>
+
+      <div class="modal-body">
+        <div class="fila">
+          <span class="etiqueta">Nueva Foto:</span>
+          <input type="text" class="form-control form-control-sm" readonly [value]="archivo()?.name ?? ''" />
+          <!-- Browse: selecciona la imagen -->
+          <button type="button" class="btn btn-light btn-sm boton-browse" (click)="inputFoto.click()">Browse</button>
+          <input #inputFoto type="file" accept="image/png, image/jpeg" hidden (change)="seleccionarFoto($event)" />
+        </div>
+
+        @if (mensajeError()) {
+          <div class="alert alert-danger py-2 mt-3 mb-0">{{ mensajeError() }}</div>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sistema" (click)="modificar()" [disabled]="guardando()">Modificar</button>
+        <button type="button" class="btn btn-sistema" (click)="cancelar()" [disabled]="guardando()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-confirm-modal #confirmacion />

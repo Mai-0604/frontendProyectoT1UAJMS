@@ -1,0 +1,57 @@
+<div class="modal fade ventana-sistema" tabindex="-1" #modalElement (keydown.escape)="cancelar()">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          {{ modo() === 'asignar' ? 'Asignar Datos de Acceso..' : 'Modificar Datos de Acceso..' }}
+        </h5>
+      </div>
+
+      <form [formGroup]="regForm" (ngSubmit)="guardar()">
+        <div class="modal-body">
+          <p class="datos-persona">{{ nombrePersona() }}</p>
+
+          <div class="fila">
+            <label for="login">Nombre del Usuario:</label>
+            <input id="login" type="text" class="form-control form-control-sm" formControlName="login"
+              maxlength="15" autocomplete="off" />
+          </div>
+          @if (campoInvalido('login')) {
+            <p class="error-campo">El nombre de usuario es obligatorio (máximo 15 caracteres).</p>
+          }
+
+          <div class="fila">
+            <label for="passwd">Password:</label>
+            <input id="passwd" type="password" class="form-control form-control-sm" formControlName="passwd"
+              autocomplete="new-password" />
+          </div>
+          @if (campoInvalido('passwd')) {
+            <p class="error-campo">El password debe tener al menos 8 caracteres.</p>
+          }
+
+          <div class="fila">
+            <label for="repetirPasswd">Repetir Password:</label>
+            <input id="repetirPasswd" type="password" class="form-control form-control-sm"
+              formControlName="repetirPasswd" autocomplete="new-password" />
+          </div>
+          @if (noCoinciden()) {
+            <p class="error-campo">Los passwords no coinciden.</p>
+          }
+
+          @if (mensajeError()) {
+            <div class="alert alert-danger py-2 mt-3 mb-0">{{ mensajeError() }}</div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-sistema" [disabled]="guardando()">
+            {{ modo() === 'asignar' ? 'Guardar' : 'Modificar' }}
+          </button>
+          <button type="button" class="btn btn-sistema" (click)="cancelar()" [disabled]="guardando()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<app-confirm-modal #confirmacion />

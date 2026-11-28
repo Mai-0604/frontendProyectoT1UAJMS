@@ -1,0 +1,128 @@
+<fieldset class="pantalla-gestion">
+  <legend>Gestión Tipos de Material:</legend>
+
+  <!-- Nuevo Tipo -->
+  <div class="nuevo" (click)="nuevoTipo()" title="Adicionar nuevo tipo">
+    <img src="img/iconos/nuevo_personal.png" alt="Nuevo Tipo" class="icono-nuevo" />
+    <span>Nuevo Tipo</span>
+  </div>
+
+  <div class="filtros">
+    <div class="filtro">
+      <label for="filtroTipo">Filtro:</label>
+      <input id="filtroTipo" type="text" class="form-control form-control-sm" placeholder="Nombre del tipo"
+        [value]="filtro()" (keyup.enter)="buscar($event)" />
+    </div>
+
+    <div class="radios">
+      <div class="form-check form-check-inline">
+        <input id="tiposActivos" class="form-check-input" type="radio" name="estadoTipos"
+          [checked]="estado() === 1" (change)="cambiarEstado(1)" />
+        <label class="form-check-label" for="tiposActivos">Activos</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input id="tiposBajas" class="form-check-input" type="radio" name="estadoTipos"
+          [checked]="estado() === 0" (change)="cambiarEstado(0)" />
+        <label class="form-check-label" for="tiposBajas">Bajas</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input id="tiposTodos" class="form-check-input" type="radio" name="estadoTipos"
+          [checked]="estado() === -1" (change)="cambiarEstado(-1)" />
+        <label class="form-check-label" for="tiposTodos">Todos</label>
+      </div>
+    </div>
+  </div>
+
+  @if (mensajeError()) {
+    <div class="alert alert-danger py-2">{{ mensajeError() }}</div>
+  }
+
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered table-hover align-middle tabla">
+      <thead>
+        <tr>
+          <th>Nombre del Tipo</th>
+          <th>Estado</th>
+          <th>M</th>
+          <th>B</th>
+          <th>H</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (tipo of listaTipos(); track tipo.codtipo) {
+          <tr>
+            <td class="nombre">
+              {{ tipo.nombre }}
+              @if (tipo.sw === 1) {
+                <span class="badge text-bg-secondary ms-1" title="Requiere subir documento digital">Con documento</span>
+              }
+            </td>
+            <td>
+              <img [src]="tipo.estado === 1 ? 'img/iconos/activo.png' : 'img/iconos/de_baja.png'"
+                [alt]="tipo.estado === 1 ? 'Activo' : 'De baja'" class="icono-estado" />
+            </td>
+            <td>
+              <img src="img/iconos/modifica_datos.png" alt="Modificar" title="Modificar"
+                class="icono-accion" (click)="modificar(tipo)" />
+            </td>
+            <td>
+              @if (tipo.estado === 1) {
+                <img src="img/iconos/eliminar_datos.png" alt="Eliminar" title="Eliminar"
+                  class="icono-accion" (click)="eliminar(tipo)" />
+              }
+            </td>
+            <td>
+              @if (tipo.estado === 0) {
+                <img src="img/iconos/rehabilitar.png" alt="Habilitar" title="Habilitar"
+                  class="icono-accion" (click)="habilitar(tipo)" />
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="vacio">{{ cargando() ? 'Cargando..' : 'No se encontraron tipos.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador [pagina]="pagina()" [totalPaginas]="totalPaginas()" (cambiarPagina)="irAPagina($event)" />
+  <p class="total">{{ totalElementos() }} tipo(s)</p>
+</fieldset>
+
+<div class="modal fade ventana-sistema" tabindex="-1" #modalElement (keydown.escape)="cancelar()">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ tipoEditado() ? 'Modificar Datos del Tipo..' : 'Adicionar Tipos ..' }}</h5>
+      </div>
+      <form [formGroup]="regForm" (ngSubmit)="guardar()">
+        <div class="modal-body px-5 py-4">
+          <div class="fila-formulario">
+            <label for="nombreTipo">Nombre del Tipo:</label>
+            <input id="nombreTipo" type="text" class="form-control form-control-sm" formControlName="nombre" maxlength="40" />
+          </div>
+          @if (nombre.invalid && nombre.touched) {
+            <p class="error-campo">El nombre del tipo es obligatorio.</p>
+          }
+          <div class="fila-formulario">
+            <label for="conDocumento">Con Documento:</label>
+            <input id="conDocumento" type="checkbox" class="form-check-input m-0" formControlName="conDocumento" />
+          </div>
+          @if (errorModal()) {
+            <div class="alert alert-danger py-2 mt-3 mb-0">{{ errorModal() }}</div>
+          }
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-sistema" [disabled]="guardando()">
+            {{ tipoEditado() ? 'Modificar' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn btn-sistema" (click)="cancelar()" [disabled]="guardando()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<app-confirm-modal #confirmacion />

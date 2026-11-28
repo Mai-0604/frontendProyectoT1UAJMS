@@ -1,0 +1,34 @@
+<div class="login-fondo">
+  <div class="login-container" role="dialog" aria-labelledby="login-titulo">
+    <h2 id="login-titulo">Conexión al sistema</h2>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <div class="form-field">
+        <label for="login">Usuario:</label>
+        <input id="login" type="text" formControlName="login" maxlength="15" autocomplete="username" />
+      </div>
+      @if (campoInvalido('login')) {
+        <p class="campo-error">Ingrese el nombre de usuario.</p>
+      }
+
+      <div class="form-field">
+        <label for="passwd">Password:</label>
+        <input id="passwd" type="password" formControlName="passwd" autocomplete="current-password" />
+      </div>
+      @if (campoInvalido('passwd')) {
+        <p class="campo-error">Ingrese el password.</p>
+      }
+
+      @if (errorMessage) {
+        <p class="error-message">{{ errorMessage }}</p>
+      }
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="cargando">
+          {{ cargando ? 'Ingresando...' : 'Aceptar' }}
+        </button>
+        <button type="button" (click)="cancelar()" [disabled]="cargando">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>

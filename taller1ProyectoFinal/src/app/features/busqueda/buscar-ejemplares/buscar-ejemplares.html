@@ -1,0 +1,92 @@
+<fieldset class="pantalla-gestion caja-busqueda">
+  <legend>Buscar Ejemplares por :</legend>
+
+  <div class="campo-busqueda">
+    <label for="buscarTitulo">Título:</label>
+    <input id="buscarTitulo" type="text" class="form-control form-control-sm" placeholder="Escriba y presione Enter"
+      [value]="filtros().titulo" (keyup.enter)="cambiarTexto('titulo', $event)" />
+  </div>
+  <div class="campo-busqueda">
+    <label for="buscarAutor">Autor:</label>
+    <input id="buscarAutor" type="text" class="form-control form-control-sm" placeholder="Nombre o apellidos (Enter)"
+      [value]="filtros().autor" (keyup.enter)="cambiarTexto('autor', $event)" />
+  </div>
+  <div class="campo-busqueda">
+    <label for="buscarArea">Areas:</label>
+    <select id="buscarArea" class="form-select form-select-sm" (change)="cambiarCombo('coda', $event)">
+      <option [value]="0">Seleccionar una Área ..</option>
+      @for (a of opciones().areas; track a.codigo) {
+        <option [value]="a.codigo">{{ a.nombre }}</option>
+      }
+    </select>
+  </div>
+  <div class="campo-busqueda">
+    <label for="buscarEditorial">Editoriales:</label>
+    <select id="buscarEditorial" class="form-select form-select-sm" (change)="cambiarCombo('code', $event)">
+      <option [value]="0">Seleccionar una Editorial ..</option>
+      @for (e of opciones().editoriales; track e.codigo) {
+        <option [value]="e.codigo">{{ e.nombre }}</option>
+      }
+    </select>
+  </div>
+  <div class="campo-busqueda">
+    <label for="buscarTipo">Tipos:</label>
+    <select id="buscarTipo" class="form-select form-select-sm" (change)="cambiarCombo('codtipo', $event)">
+      <option [value]="0">Seleccionar un Tipo ..</option>
+      @for (t of opciones().tipos; track t.codtipo) {
+        <option [value]="t.codtipo">{{ t.nombre }}</option>
+      }
+    </select>
+  </div>
+</fieldset>
+
+<fieldset class="pantalla-gestion mt-3">
+  <legend>Resultados de Búsqueda:</legend>
+
+  @if (busquedaRealizada()) {
+    <p class="cantidad-encontrada">
+      {{ cargando() ? 'Buscando..' : totalElementos() + ' ejemplar(es) encontrado(s)' }}
+    </p>
+  }
+
+  @if (mensajeError()) {
+    <div class="alert alert-danger py-2">{{ mensajeError() }}</div>
+  }
+
+  <table class="table table-sm table-bordered align-middle tabla">
+    <thead>
+      <tr>
+        <th class="col-marca">#</th>
+        <th>EJEMPLARES ENCONTRADOS</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of resultados(); track r.codt; let i = $index) {
+        <tr>
+          <td class="col-marca fw-bold">{{ numero(i) }}</td>
+          <td class="nombre">
+            @if (r.docum) {
+              <a class="titulo-resultado" [routerLink]="['/catalogo/ver', r.codt]">{{ r.titulo }}</a>
+            } @else {
+              <span class="titulo-resultado sin-enlace">{{ r.titulo }}</span>
+              <small class="text-muted"> (solo impreso)</small>
+            }
+            <div class="datos-resultado">{{ datos(r) }}</div>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="2" class="vacio">
+            @if (!busquedaRealizada()) {
+              Ingrese un criterio de búsqueda.
+            } @else {
+              {{ cargando() ? 'Buscando..' : 'No se encontraron ejemplares.' }}
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <app-paginador [pagina]="pagina()" [totalPaginas]="totalPaginas()" (cambiarPagina)="buscar($event)" />
+</fieldset>

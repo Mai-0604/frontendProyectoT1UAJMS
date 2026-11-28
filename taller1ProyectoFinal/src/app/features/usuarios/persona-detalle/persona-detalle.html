@@ -1,0 +1,41 @@
+<!-- V: Datos completos de la persona (ver / imprimir) -->
+<div class="modal fade ventana-sistema" tabindex="-1" #modalElement>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content zona-impresion">
+      <div class="modal-header">
+        <h5 class="modal-title">Datos de la Persona..</h5>
+      </div>
+
+      @if (persona(); as p) {
+        <div class="modal-body">
+          <div class="cabecera-ficha">
+            <img [src]="foto()" alt="Foto" class="foto" (error)="usarFotoPorDefecto()" />
+            <div>
+              <div class="nombre">{{ apellidosYNombres(p) }}</div>
+              <div class="estado">{{ p.estado === 1 ? 'Activo' : 'Dado de baja' }}</div>
+            </div>
+          </div>
+
+          <table class="table table-sm table-bordered ficha">
+            <tbody>
+              <tr><th>Código</th><td>{{ p.codper }}</td></tr>
+              <tr><th>Cédula</th><td>{{ p.ci ?? 'Sin cédula' }}</td></tr>
+              <tr><th>Nombre</th><td>{{ p.nombre }}</td></tr>
+              <tr><th>Ap. Paterno</th><td>{{ p.ap ?? '' }}</td></tr>
+              <tr><th>Ap. Materno</th><td>{{ p.am ?? '' }}</td></tr>
+              <tr><th>Género</th><td>{{ p.genero === 'M' ? 'Masculino' : 'Femenino' }}</td></tr>
+              <tr><th>Tipo Personal</th><td>{{ p.tipoper === 'A' ? 'Administrativo' : 'Público' }}</td></tr>
+              <tr><th>Teléfonos</th><td>{{ p.telefonos.length ? p.telefonos.join(', ') : 'Sin teléfonos' }}</td></tr>
+              <tr><th>Usuario</th><td>{{ p.login ?? 'Sin datos de acceso' }}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <div class="modal-footer no-imprimir">
+        <button type="button" class="btn btn-sistema" (click)="imprimir()">Imprimir</button>
+        <button type="button" class="btn btn-sistema" (click)="cerrar()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>

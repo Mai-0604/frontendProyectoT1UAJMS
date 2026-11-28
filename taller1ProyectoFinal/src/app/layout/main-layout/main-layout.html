@@ -1,0 +1,126 @@
+<div class="contenedor" (click)="cerrarModal()">
+
+    
+    <aside class="menu" [class.abierto]="menuAbierto()">
+
+        <div class="logo">
+            <img src="img/logo.svg" alt="Logo de la Biblioteca">
+        </div>
+
+        
+        <nav class="lista-menus">
+            @if (sesionIniciada()) {
+                @for (menu of menus(); track menu.codm) {
+                    <div class="caja-opciones">
+                        <div class="cabecera-grupo">
+                            <span class="logo-opcion">{{ menu.nombre.charAt(0) }}</span>
+                            <span class="nombre-grupo">{{ menu.nombre }}</span>
+                        </div>
+                        <div class="lista-enlaces">
+                            @for (proceso of menu.procesos; track proceso.codp) {
+                                <a [routerLink]="proceso.enlace" (click)="cerrarMenu()">{{ proceso.nombre }}</a>
+                            }
+                        </div>
+                    </div>
+                } @empty {
+                    <p class="menu-mensaje">El rol seleccionado no tiene opciones asignadas.</p>
+                }
+            } @else {
+                <p class="menu-mensaje">Conéctese al sistema para ver sus opciones.</p>
+
+                
+                <div class="caja-opciones">
+                    <div class="cabecera-grupo">
+                        <span class="logo-opcion">U</span>
+                        <span class="nombre-grupo">Ubicación</span>
+                    </div>
+                    <div class="lista-enlaces">
+                        <a href="img/mapa.png" target="_blank" rel="noopener" class="mapa" title="Ver mapa en grande">
+                            <img src="img/mapa.png" alt="Mapa de ubicación de la biblioteca">
+                        </a>
+                        <span class="direccion">Calle Hermanos Ruiloba esq. Isidoro Pantoja</span>
+                    </div>
+                </div>
+
+                <div class="caja-opciones">
+                    <div class="cabecera-grupo">
+                        <span class="logo-opcion">I</span>
+                        <span class="nombre-grupo">Información</span>
+                    </div>
+                    <div class="lista-enlaces">
+                        <a routerLink="/info/horarios" (click)="cerrarMenu()">Horarios de atención</a>
+                        <a routerLink="/info/reglamento" (click)="cerrarMenu()">Reglamento de préstamos</a>
+                        <a routerLink="/info/servicios" (click)="cerrarMenu()">Servicios</a>
+                        <a routerLink="/info/contacto" (click)="cerrarMenu()">Contacto</a>
+                    </div>
+                </div>
+            }
+        </nav>
+    </aside>
+
+    @if (menuAbierto()) {
+        <div class="fondo-menu" (click)="cerrarMenu()"></div>
+    }
+
+    <div class="principal">
+
+        
+        <header class="cabecera">
+            <button type="button" class="menu-toggle" (click)="alternarMenu()" aria-label="Abrir o cerrar menú">
+                <span class="linea"></span>
+                <span class="linea"></span>
+                <span class="linea"></span>
+            </button>
+
+            <div class="fecha">{{ fechaLiteral() }}</div>
+
+            <select class="roles" (change)="cambiarRol($event)" [disabled]="!sesionIniciada()" aria-label="Roles">
+                @if (roles().length === 0) {
+                    <option [value]="0">Roles</option>
+                }
+                @for (rol of roles(); track rol.codr) {
+                    <option [value]="rol.codr" [selected]="rol.codr === rolSeleccionado()">{{ rol.nombre }}</option>
+                }
+            </select>
+
+            <div class="usuario-contenedor">
+                <span class="usuario-conectado">{{ nombreUsuario() }}</span>
+
+                <img [src]="fotoUsuario()" alt="Opciones del usuario" class="foto-perfil-miniatura"
+                    (click)="alternarModal($event)" (error)="usarFotoPorDefecto()">
+
+                <div class="modal-perfil" [class.activo]="mostrarModal()" (click)="$event.stopPropagation()">
+                    <div class="flecha-modal"></div>
+
+                    <div class="modal-cuerpo">
+                        <div class="foto-grande-contenedor">
+                            <img [src]="fotoUsuario()" alt="Foto del usuario" (error)="usarFotoPorDefecto()">
+                            @if (sesionIniciada()) {
+                                <div class="cambiar-foto" (click)="abrirCambiarFoto()">Cambiar foto</div>
+                            }
+                        </div>
+
+                        <div class="nombre-usuario-modal">{{ nombreUsuario() }}</div>
+                    </div>
+
+                    <div class="modal-pie">
+                        <button class="btn-conectarse" type="button" (click)="manejarAccionModal()">
+                            {{ modoModal() === 'conectar' ? 'Conectarse' : 'Desconectar' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="area">
+            <router-outlet />
+        </main>
+    </div>
+
+</div>
+
+@if (loginAbierto()) {
+    <app-login (autenticado)="alAutenticar()" (cerrado)="cerrarLogin()" />
+}
+
+<app-cambiar-foto #cambiarFoto (fotoCambiada)="alCambiarFoto($event)" />

@@ -1,0 +1,122 @@
+<fieldset class="gestion">
+  <legend>Gestión Usuarios :</legend>
+
+  <div class="nuevo" (click)="nuevaPersona()" title="Adicionar nuevo personal">
+    <img src="img/iconos/nuevo_personal.png" alt="Nuevo Personal" class="icono-nuevo" />
+    <span>Nuevo Personal</span>
+  </div>
+
+  <div class="filtros">
+    <div class="filtro">
+      <label for="filtro">Filtro:</label>
+      <input id="filtro" type="text" class="form-control form-control-sm" placeholder="Nombre o apellidos"
+        [value]="filtro()" (keyup.enter)="buscar($event)" />
+    </div>
+
+    <div class="filtro">
+      <label for="tipo">Tipo Personal:</label>
+      <select id="tipo" class="form-select form-select-sm" (change)="cambiarTipo($event)">
+        <option value="T" [selected]="tipo() === 'T'">Todos</option>
+        <option value="A" [selected]="tipo() === 'A'">Administrativos</option>
+        <option value="P" [selected]="tipo() === 'P'">Público</option>
+      </select>
+    </div>
+
+    <div class="radios">
+      <div class="form-check form-check-inline">
+        <input id="activos" class="form-check-input" type="radio" name="estado"
+          [checked]="estado() === 1" (change)="cambiarEstado(1)" />
+        <label class="form-check-label" for="activos">Activos</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input id="bajas" class="form-check-input" type="radio" name="estado"
+          [checked]="estado() === 0" (change)="cambiarEstado(0)" />
+        <label class="form-check-label" for="bajas">Bajas</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input id="todos" class="form-check-input" type="radio" name="estado"
+          [checked]="estado() === -1" (change)="cambiarEstado(-1)" />
+        <label class="form-check-label" for="todos">Todos</label>
+      </div>
+    </div>
+  </div>
+
+  @if (mensajeError()) {
+    <div class="alert alert-danger py-2">{{ mensajeError() }}</div>
+  }
+
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered table-hover align-middle tabla">
+      <thead>
+        <tr>
+          <th>Foto</th>
+          <th>Apellidos y Nombres</th>
+          <th>Estado</th>
+          <th>M</th>
+          <th>B</th>
+          <th>H</th>
+          <th>V</th>
+          <th>K</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (persona of listaPersonas(); track persona.codper) {
+          <tr>
+            <td><img [src]="urlFoto(persona.foto)" alt="Foto" class="foto" (error)="usarFotoPorDefecto($event)" /></td>
+            <td class="nombre">{{ apellidosYNombres(persona) }}</td>
+            <!-- Estado: activo / dado de baja -->
+            <td>
+              <img [src]="persona.estado === 1 ? 'img/iconos/activo.png' : 'img/iconos/de_baja.png'"
+                [alt]="persona.estado === 1 ? 'Activo' : 'De baja'"
+                [title]="persona.estado === 1 ? 'Activo' : 'Dado de baja'" class="icono-estado" />
+            </td>
+            <!-- M: modificar -->
+            <td>
+              <img src="img/iconos/modifica_datos.png" alt="Modificar" title="Modificar datos"
+                class="icono-accion" (click)="modificar(persona)" />
+            </td>
+            <!-- B: eliminar (solo activos) -->
+            <td>
+              @if (persona.estado === 1) {
+                <img src="img/iconos/eliminar_datos.png" alt="Eliminar" title="Eliminar"
+                  class="icono-accion" (click)="eliminar(persona)" />
+              }
+            </td>
+            <!-- H: habilitar (solo dados de baja) -->
+            <td>
+              @if (persona.estado === 0) {
+                <img src="img/iconos/rehabilitar.png" alt="Habilitar" title="Habilitar"
+                  class="icono-accion" (click)="habilitar(persona)" />
+              }
+            </td>
+            <!-- V: ver / imprimir -->
+            <td>
+              <img src="img/iconos/imprimir_datos.png" alt="Ver" title="Ver / imprimir datos"
+                class="icono-accion" (click)="ver(persona)" />
+            </td>
+            <!-- K: tiene / no tiene clave de acceso -->
+            <td>
+              <img [src]="persona.tieneAcceso ? 'img/iconos/tiene_clave.png' : 'img/iconos/no_tiene_clave.png'"
+                [alt]="persona.tieneAcceso ? 'Tiene clave' : 'No tiene clave'"
+                [title]="persona.tieneAcceso ? 'Modificar datos de acceso' : 'Asignar datos de acceso'"
+                class="icono-accion" (click)="datosAcceso(persona)" />
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" class="vacio">{{ cargando() ? 'Cargando..' : 'No se encontraron personas.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador [pagina]="pagina()" [totalPaginas]="totalPaginas()" (cambiarPagina)="irAPagina($event)" />
+  <p class="total">{{ totalElementos() }} persona(s)</p>
+</fieldset>
+
+<!-- Modales -->
+<app-persona-form #personaForm (guardado)="cargarPersonas()" />
+<app-acceso-form #accesoForm (guardado)="cargarPersonas()" />
+<app-persona-detalle #personaDetalle />
+<app-confirm-modal #confirmacion />

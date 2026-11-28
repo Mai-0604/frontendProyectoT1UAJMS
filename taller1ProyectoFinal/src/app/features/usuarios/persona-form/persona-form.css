@@ -1,0 +1,67 @@
+.modal-body {
+  padding: 18px 40px;
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.fila label,
+.etiqueta {
+  width: 110px;
+  flex-shrink: 0;
+  margin: 0;
+  color: #333;
+}
+
+.fila > .form-control,
+.fila > .form-select {
+  max-width: 300px;
+}
+
+.boton-browse {
+  border: 1px solid #999;
+}
+
+.vista-foto {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border: 1px solid #ccc;
+  background-color: #8ab4f8;
+}
+
+.error-campo {
+  margin: -6px 0 8px 120px;
+  font-size: 12px;
+  color: #c62828;
+}
+
+.tabla-telefonos {
+  margin: 14px auto 0;
+  max-width: 420px;
+  border: 1px solid #999;
+  background-color: #fff;
+  padding-bottom: 6px;
+}
+
+.encabezado-telefonos {
+  padding: 4px;
+  text-align: center;
+  border-bottom: 1px solid #ccc;
+  background-color: #f7f7f7;
+}
+
+.fila-telefono {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+}
+
+.agregar {
+  margin: 4px 0 0 8px;
+}

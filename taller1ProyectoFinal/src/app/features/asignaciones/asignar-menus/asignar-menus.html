@@ -1,0 +1,88 @@
+<fieldset class="pantalla-gestion pantalla-asignacion">
+  <legend>Asignación Menús a Rol:</legend>
+
+  @if (mensajeError()) {
+    <div class="alert alert-danger py-2 mt-2">{{ mensajeError() }}</div>
+  }
+
+  <div class="row g-4 mt-1">
+    <!-- Lista de Roles -->
+    <div class="col-md-6">
+      <h5 class="titulo-lista">Lista de Roles</h5>
+      <div class="filtros-lista">
+        <div class="filtro">
+          <label for="filtroRolesAsig">Filtro:</label>
+          <input id="filtroRolesAsig" type="text" class="form-control form-control-sm" placeholder="Nombre del rol"
+            [value]="filtroRoles()" (keyup.enter)="buscarRoles($event)" />
+        </div>
+      </div>
+      <table class="table table-sm table-bordered align-middle tabla">
+        <thead>
+          <tr><th class="col-marca">#</th><th>LISTA DE ROLES</th></tr>
+        </thead>
+        <tbody>
+          @for (rol of listaRoles(); track rol.codigo) {
+            <tr [class.fila-seleccionada]="rolSeleccionado()?.codigo === rol.codigo">
+              <td class="col-marca">
+                <input class="form-check-input" type="radio" name="rolAsignar" [attr.aria-label]="'Elegir ' + rol.nombre"
+                  [checked]="rolSeleccionado()?.codigo === rol.codigo" (change)="seleccionarRol(rol)" />
+              </td>
+              <td class="nombre">{{ rol.nombre }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="2" class="vacio">No se encontraron roles.</td></tr>
+          }
+        </tbody>
+      </table>
+      <app-paginador [pagina]="paginaRoles()" [totalPaginas]="totalPaginasRoles()" (cambiarPagina)="cargarRoles($event)" />
+    </div>
+
+    <!-- Lista de Menús -->
+    <div class="col-md-6">
+      <h5 class="titulo-lista">Lista de Menús</h5>
+      <div class="filtros-lista">
+        <div class="filtro">
+          <label for="filtroMenusRol">Filtro:</label>
+          <input id="filtroMenusRol" type="text" class="form-control form-control-sm" placeholder="Nombre del menú"
+            [value]="filtroMenus()" (keyup.enter)="buscarMenus($event)" [disabled]="!rolSeleccionado()" />
+        </div>
+        <div class="radios-asignacion">
+          <div class="form-check form-check-inline">
+            <input id="menTodos" class="form-check-input" type="radio" name="asignacionMenus"
+              [checked]="asignacion() === 'T'" (change)="cambiarAsignacion('T')" />
+            <label class="form-check-label" for="menTodos">Todos</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input id="menSi" class="form-check-input" type="radio" name="asignacionMenus"
+              [checked]="asignacion() === 'S'" (change)="cambiarAsignacion('S')" />
+            <label class="form-check-label" for="menSi">SI asignados</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input id="menNo" class="form-check-input" type="radio" name="asignacionMenus"
+              [checked]="asignacion() === 'N'" (change)="cambiarAsignacion('N')" />
+            <label class="form-check-label" for="menNo">NO Asignados</label>
+          </div>
+        </div>
+      </div>
+      <table class="table table-sm table-bordered align-middle tabla">
+        <thead>
+          <tr><th class="col-marca">#</th><th>LISTA DE MENUS</th></tr>
+        </thead>
+        <tbody>
+          @for (menu of listaMenus(); track menu.codigo) {
+            <tr>
+              <td class="col-marca">
+                <input class="form-check-input casilla" type="checkbox" [attr.aria-label]="'Asignar ' + menu.nombre"
+                  [checked]="menu.asignado" (change)="cambiarMenu(menu, $event)" />
+              </td>
+              <td class="nombre">{{ menu.nombre }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="2" class="vacio">{{ rolSeleccionado() ? 'No se encontraron menús.' : 'Seleccione un rol.' }}</td></tr>
+          }
+        </tbody>
+      </table>
+      <app-paginador [pagina]="paginaMenus()" [totalPaginas]="totalPaginasMenus()" (cambiarPagina)="cargarMenus($event)" />
+    </div>
+  </div>
+</fieldset>

@@ -1,0 +1,11 @@
+@if (totalPaginas > 1) {
+  <nav class="paginador">
+    <button type="button" class="btn btn-link btn-sm" [disabled]="pagina === 0" (click)="ir(pagina - 1)">&lt;&lt;</button>
+    @for (numero of paginasVisibles; track numero) {
+      <button type="button" class="btn btn-link btn-sm" [class.actual]="numero === pagina"
+        (click)="ir(numero)">{{ numero + 1 }}</button>
+    }
+    <button type="button" class="btn btn-link btn-sm" [disabled]="pagina >= totalPaginas - 1"
+      (click)="ir(pagina + 1)">&gt;&gt;</button>
+  </nav>
+}

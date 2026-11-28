@@ -1,0 +1,21 @@
+<fieldset class="pantalla-gestion">
+  <legend>Vista Ejemplar:</legend>
+
+  <div class="cabecera-vista">
+    <a routerLink="/catalogo/buscar" class="volver">&laquo; Volver a la búsqueda</a>
+    @if (ejemplar(); as e) {
+      <div>
+        <span class="titulo-resultado">{{ e.titulo }}</span>
+        <div class="datos-resultado">{{ datos(e) }}</div>
+      </div>
+    }
+  </div>
+
+  @if (mensajeError()) {
+    <div class="alert alert-warning py-2">{{ mensajeError() }}</div>
+  }
+
+  @if (urlVista(); as url) {
+    <iframe class="visor-documento" [src]="url" title="Vista del ejemplar seleccionado"></iframe>
+  }
+</fieldset>

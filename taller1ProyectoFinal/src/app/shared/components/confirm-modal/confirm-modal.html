@@ -1,0 +1,11 @@
+<div class="modal fade modal-confirmacion ventana-sistema" tabindex="-1" #modalElement>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body pregunta">{{ pregunta() }}</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sistema" (click)="aceptar()">Aceptar</button>
+        <button type="button" class="btn btn-sistema" (click)="cerrar()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>

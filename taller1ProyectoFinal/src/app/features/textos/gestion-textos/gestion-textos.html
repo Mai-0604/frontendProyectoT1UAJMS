@@ -1,0 +1,337 @@
+<fieldset class="pantalla-gestion">
+  <legend>Gestión Textos:</legend>
+
+  <!-- Nuevo Texto -->
+  <div class="nuevo" (click)="nuevoTexto()" title="Adicionar nuevo texto">
+    <img src="img/iconos/nuevo_personal.png" alt="Nuevo Texto" class="icono-nuevo" />
+    <span>Nuevo Texto</span>
+  </div>
+
+  <div class="filtros">
+    <div class="filtro">
+      <label for="filtroTexto">Filtro:</label>
+      <input id="filtroTexto" type="text" class="form-control form-control-sm" placeholder="Título o autor"
+        [value]="filtros().filtro" (keyup.enter)="buscar($event)" />
+    </div>
+
+    <div class="filtro combo">
+      <label for="filtroEditorial">Editorial:</label>
+      <select id="filtroEditorial" class="form-select form-select-sm" (change)="cambiarCombo('code', $event)">
+        <option [value]="0">Editoriales..</option>
+        @for (e of opciones().editoriales; track e.codigo) {
+          <option [value]="e.codigo">{{ e.nombre }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filtro combo">
+      <label for="filtroArea">Áreas:</label>
+      <select id="filtroArea" class="form-select form-select-sm" (change)="cambiarCombo('coda', $event)">
+        <option [value]="0">Áreas ..</option>
+        @for (a of opciones().areas; track a.codigo) {
+          <option [value]="a.codigo">{{ a.nombre }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filtro combo">
+      <label for="filtroTipo">Tipos:</label>
+      <select id="filtroTipo" class="form-select form-select-sm" (change)="cambiarCombo('codtipo', $event)">
+        <option [value]="0">Tipos ..</option>
+        @for (t of opciones().tipos; track t.codtipo) {
+          <option [value]="t.codtipo">{{ t.nombre }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="radios">
+      <div class="form-check form-check-inline">
+        <input id="textosActivos" class="form-check-input" type="radio" name="estadoTextos"
+          [checked]="filtros().estado === 1" (change)="cambiarEstado(1)" />
+        <label class="form-check-label" for="textosActivos">Activos</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input id="textosBajas" class="form-check-input" type="radio" name="estadoTextos"
+          [checked]="filtros().estado === 0" (change)="cambiarEstado(0)" />
+        <label class="form-check-label" for="textosBajas">Bajas</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input id="textosTodos" class="form-check-input" type="radio" name="estadoTextos"
+          [checked]="filtros().estado === -1" (change)="cambiarEstado(-1)" />
+        <label class="form-check-label" for="textosTodos">Todos</label>
+      </div>
+    </div>
+  </div>
+
+  @if (mensajeError()) {
+    <div class="alert alert-danger py-2">{{ mensajeError() }}</div>
+  }
+
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered table-hover align-middle tabla">
+      <thead>
+        <tr>
+          <th>Título</th>
+          <th>Área</th>
+          <th>Editorial</th>
+          <th>Tipos</th>
+          <th>Estado</th>
+          <th>M</th>
+          <th>B</th>
+          <th>H</th>
+          <th>V</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (texto of listaTextos(); track texto.codt) {
+          <tr>
+            <td class="nombre">{{ texto.titulo }}</td>
+            <td class="nombre">{{ texto.area }}</td>
+            <td class="nombre">{{ texto.editorial }}</td>
+            <td class="nombre">{{ texto.tipo ?? '' }}</td>
+            <td>
+              <img [src]="texto.estado === 1 ? 'img/iconos/activo.png' : 'img/iconos/de_baja.png'"
+                [alt]="texto.estado === 1 ? 'Activo' : 'De baja'" class="icono-estado" />
+            </td>
+            <td>
+              <img src="img/iconos/modifica_datos.png" alt="Modificar" title="Modificar"
+                class="icono-accion" (click)="modificar(texto)" />
+            </td>
+            <td>
+              @if (texto.estado === 1) {
+                <img src="img/iconos/eliminar_datos.png" alt="Eliminar" title="Eliminar"
+                  class="icono-accion" (click)="eliminar(texto)" />
+              }
+            </td>
+            <td>
+              @if (texto.estado === 0) {
+                <img src="img/iconos/rehabilitar.png" alt="Habilitar" title="Habilitar"
+                  class="icono-accion" (click)="habilitar(texto)" />
+              }
+            </td>
+            <td>
+              <img src="img/iconos/imprimir_datos.png" alt="Ver" title="Ver / imprimir datos"
+                class="icono-accion" (click)="ver(texto)" />
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="9" class="vacio">{{ cargando() ? 'Cargando..' : 'No se encontraron textos.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador [pagina]="pagina()" [totalPaginas]="totalPaginas()" (cambiarPagina)="irAPagina($event)" />
+  <p class="total">{{ totalElementos() }} texto(s)</p>
+</fieldset>
+
+<div class="modal fade ventana-sistema" tabindex="-1" #modalElement (keydown.escape)="cancelar()">
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ textoEditado() ? 'Modificar Datos del Texto ..' : 'Adicionar Nuevo Texto ..' }}</h5>
+      </div>
+      <form [formGroup]="regForm" (ngSubmit)="guardar()">
+        <div class="modal-body px-4 py-3 formulario-texto">
+          <!-- Título -->
+          <div class="fila-formulario">
+            <label for="tituloTexto">Título:</label>
+            <input id="tituloTexto" type="text" class="form-control form-control-sm" formControlName="titulo" maxlength="150" />
+          </div>
+          @if (campoInvalido('titulo')) {
+            <p class="error-campo">El título es obligatorio.</p>
+          }
+
+          <div class="row g-2">
+            <!-- ISBN / Edición -->
+            <div class="col-md-6">
+              <div class="fila-formulario">
+                <label for="isbnTexto">ISBN:</label>
+                <input id="isbnTexto" type="text" class="form-control form-control-sm" formControlName="isbn" maxlength="20" />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="fila-formulario">
+                <label for="edicionTexto">Edición:</label>
+                <input id="edicionTexto" type="number" min="1" class="form-control form-control-sm" formControlName="edicion" />
+              </div>
+              @if (campoInvalido('edicion')) {
+                <p class="error-campo">La edición debe ser mayor a 0.</p>
+              }
+            </div>
+
+            <!-- Fecha Pub. / Área -->
+            <div class="col-md-6">
+              <div class="fila-formulario">
+                <label for="fechaTexto">Fecha Pub.:</label>
+                <input id="fechaTexto" type="date" class="form-control form-control-sm" formControlName="fechapub" />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="fila-formulario">
+                <label for="areaTexto">Área:</label>
+                <select id="areaTexto" class="form-select form-select-sm" formControlName="coda">
+                  <option [ngValue]="null">Áreas ..</option>
+                  @for (a of areasForm(); track a.codigo) {
+                    <option [ngValue]="a.codigo">{{ a.nombre }}</option>
+                  }
+                </select>
+              </div>
+              @if (campoInvalido('coda')) {
+                <p class="error-campo">Seleccione un área.</p>
+              }
+            </div>
+
+            <!-- Editorial / Tipo -->
+            <div class="col-md-6">
+              <div class="fila-formulario">
+                <label for="editorialTexto">Editorial:</label>
+                <select id="editorialTexto" class="form-select form-select-sm" formControlName="code">
+                  <option [ngValue]="null">Editoriales ..</option>
+                  @for (e of editorialesForm(); track e.codigo) {
+                    <option [ngValue]="e.codigo">{{ e.nombre }}</option>
+                  }
+                </select>
+              </div>
+              @if (campoInvalido('code')) {
+                <p class="error-campo">Seleccione una editorial.</p>
+              }
+            </div>
+            <div class="col-md-6">
+              <div class="fila-formulario align-items-start">
+                <span class="etiqueta">Tipo:</span>
+                <div>
+                  @for (t of tiposForm(); track t.codtipo) {
+                    <div class="form-check">
+                      <input [id]="'tipoTexto' + t.codtipo" class="form-check-input" type="radio"
+                        formControlName="codtipo" [value]="t.codtipo" />
+                      <label class="form-check-label" [for]="'tipoTexto' + t.codtipo">
+                        {{ t.nombre }}
+                      </label>
+                    </div>
+                  } @empty {
+                    <small class="text-muted">No hay tipos activos.</small>
+                  }
+                </div>
+              </div>
+              @if (campoInvalido('codtipo')) {
+                <p class="error-campo">Seleccione el tipo.</p>
+              }
+            </div>
+          </div>
+
+          <!-- Documento Digital: solo si el tipo tiene SW = 1 -->
+          @if (requiereDocumento()) {
+            <div class="caja-documento">
+              <label for="documentoTexto">Documento Digital:</label>
+              <input id="documentoTexto" #archivoDocumento type="file" accept="application/pdf,.pdf"
+                class="form-control form-control-sm" (change)="seleccionarDocumento($event)" />
+              @if (documentoActual() && !documentoNuevo()) {
+                <small>
+                  Documento actual:
+                  <a [href]="urlDocumento(documentoActual()!)" target="_blank" rel="noopener">{{ documentoActual() }}</a>
+                  (seleccione otro archivo solo si desea reemplazarlo)
+                </small>
+              }
+            </div>
+          }
+
+          <!-- Resumen -->
+          <div class="mt-2">
+            <label for="resumenTexto">Resumen:</label>
+            <textarea id="resumenTexto" class="form-control form-control-sm" rows="3" formControlName="resumen" maxlength="1000"></textarea>
+          </div>
+
+          <table class="table table-sm table-bordered align-middle tabla-autores mt-3" formArrayName="autores">
+            <thead>
+              <tr>
+                <th class="col-icono">
+                  <img src="img/iconos/agregar_telefono.png" alt="Agregar autor" title="Agregar autor"
+                    class="icono-accion" (click)="agregarAutor()" />
+                </th>
+                <th>Autores</th>
+                <th class="col-icono"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (control of autores.controls; track control; let i = $index) {
+                <tr>
+                  <td class="col-icono">{{ i + 1 }}</td>
+                  <td>
+                    <select class="form-select form-select-sm" [formControlName]="i">
+                      <option [ngValue]="null">Seleccionar autor ..</option>
+                      @for (a of autoresDisponibles(i); track a.codigo) {
+                        <option [ngValue]="a.codigo">{{ a.nombre }}</option>
+                      }
+                    </select>
+                  </td>
+                  <td class="col-icono">
+                    <img src="img/iconos/quitar.svg" alt="Quitar autor" title="Quitar autor"
+                      class="icono-accion" (click)="quitarAutor(i)" />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          @if (autores.invalid && autores.touched) {
+            <p class="error-campo ms-0">Debe agregar al menos un autor.</p>
+          }
+
+          @if (errorModal()) {
+            <div class="alert alert-danger py-2 mt-2 mb-0">{{ errorModal() }}</div>
+          }
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-sistema" [disabled]="guardando()">
+            {{ textoEditado() ? 'Modificar' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn btn-sistema" (click)="cancelar()" [disabled]="guardando()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- V: Datos completos del texto (ver / imprimir) -->
+<div class="modal fade ventana-sistema" tabindex="-1" #modalDetalle>
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content zona-impresion">
+      <div class="modal-header">
+        <h5 class="modal-title">Datos del Texto..</h5>
+      </div>
+      @if (textoDetalle(); as t) {
+        <div class="modal-body px-4 py-3">
+          <table class="table table-sm table-bordered mb-0">
+            <tbody>
+              <tr><th class="w-25 fw-normal">Código</th><td>{{ t.codt }}</td></tr>
+              <tr><th class="fw-normal">Título</th><td>{{ t.titulo }}</td></tr>
+              <tr><th class="fw-normal">ISBN</th><td>{{ t.isbn ?? '' }}</td></tr>
+              <tr><th class="fw-normal">Edición</th><td>{{ t.edicion ?? '' }}</td></tr>
+              <tr><th class="fw-normal">Fecha Pub.</th><td>{{ fechaCorta(t.fechapub) }}</td></tr>
+              <tr><th class="fw-normal">Área</th><td>{{ t.area }}</td></tr>
+              <tr><th class="fw-normal">Editorial</th><td>{{ t.editorial }}</td></tr>
+              <tr><th class="fw-normal">Tipo</th><td>{{ t.tipo ?? '' }}</td></tr>
+              @if (t.docum) {
+                <tr>
+                  <th class="fw-normal">Documento Digital</th>
+                  <td><a [href]="urlDocumento(t.docum)" target="_blank" rel="noopener">{{ t.docum }}</a></td>
+                </tr>
+              }
+              <tr><th class="fw-normal">Autores</th><td>{{ nombresAutores(t) }}</td></tr>
+              <tr><th class="fw-normal">Resumen</th><td class="texto-largo">{{ t.resumen ?? '' }}</td></tr>
+              <tr><th class="fw-normal">Estado</th><td>{{ t.estado === 1 ? 'Activo' : 'Dado de baja' }}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      }
+      <div class="modal-footer no-imprimir">
+        <button type="button" class="btn btn-sistema" (click)="imprimir()">Imprimir</button>
+        <button type="button" class="btn btn-sistema" (click)="cerrarDetalle()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-confirm-modal #confirmacion />
